@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Matezy — Trouve ton coéquipier de sport</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:#0a0a0f;color:#f0f0f0;min-height:100vh;}
+:root{
+  --green:#00e87b;
+  --green-dim:#00b85f;
+  --green-glow:rgba(0,232,123,0.15);
+  --surface:#13131a;
+  --surface2:#1c1c28;
+  --surface3:#252535;
+  --border:rgba(255,255,255,0.08);
+  --border2:rgba(255,255,255,0.14);
+  --text-muted:#8888aa;
+  --red:#ff5566;
+  --amber:#ffaa33;
+}
+input,select,textarea,button{font-family:'Inter',sans-serif;}
+button{cursor:pointer;}
+a{text-decoration:none;color:inherit;}
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:3px;}
+.app{display:flex;flex-direction:column;min-height:100vh;}
+.navbar{position:sticky;top:0;z-index:100;background:rgba(10,10,15,0.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 1.5rem;height:60px;display:flex;align-items:center;justify-content:space-between;}
+.nav-logo{font-family:'Space Grotesk',sans-serif;font-size:1.4rem;font-weight:700;color:var(--green);letter-spacing:-0.5px;cursor:pointer;}
+.nav-logo span{color:#f0f0f0;}
+.nav-actions{display:flex;gap:.5rem;align-items:center;}
+.nav-icon-btn{background:none;border:1px solid var(--border);color:var(--text-muted);border-radius:8px;padding:6px 10px;font-size:.8rem;display:flex;align-items:center;gap:5px;transition:all .15s;}
+.nav-icon-btn:hover{border-color:var(--border2);color:#f0f0f0;}
+.nav-icon-btn.active{border-color:var(--green);color:var(--green);}
+.badge{background:var(--red);color:#fff;font-size:.65rem;padding:2px 5px;border-radius:10px;font-weight:600;}
+.tabs{display:flex;border-bottom:1px solid var(--border);padding:0 1.5rem;background:var(--surface);}
+.tab{padding:.7rem 1.2rem;font-size:.85rem;color:var(--text-muted);border:none;background:none;border-bottom:2px solid transparent;cursor:pointer;transition:all .15s;font-weight:500;}
+.tab.active{color:var(--green);border-bottom-color:var(--green);}
+.tab:hover:not(.active){color:#f0f0f0;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.25rem;}
+.card:hover{border-color:var(--border2);}
+.btn{padding:8px 16px;border-radius:8px;font-size:.85rem;font-weight:500;border:none;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:6px;}
+.btn-primary{background:var(--green);color:#0a0a0f;font-weight:600;}
+.btn-primary:hover{background:var(--green-dim);}
+.btn-outline{background:transparent;border:1px solid var(--border2);color:#f0f0f0;}
+.btn-outline:hover{border-color:var(--green);color:var(--green);}
+.btn-ghost{background:transparent;border:none;color:var(--text-muted);}
+.btn-ghost:hover{color:#f0f0f0;}
+.btn-danger{background:rgba(255,85,102,0.1);border:1px solid var(--red);color:var(--red);}
+.btn-danger:hover{background:rgba(255,85,102,0.2);}
+.btn-sm{padding:5px 10px;font-size:.78rem;border-radius:6px;}
+.form-group{margin-bottom:1rem;}
+.form-label{display:block;font-size:.8rem;color:var(--text-muted);margin-bottom:.4rem;font-weight:500;}
+.form-input{width:100%;background:var(--surface2);border:1px solid var(--border2);color:#f0f0f0;padding:9px 12px;border-radius:8px;font-size:.9rem;outline:none;transition:border-color .15s;}
+.form-input:focus{border-color:var(--green);}
+.form-input::placeholder{color:var(--text-muted);}
+select.form-input option{background:var(--surface2);}
+textarea.form-input{resize:vertical;min-height:80px;}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:.75rem;font-weight:500;border:1px solid var(--border);background:var(--surface2);color:#f0f0f0;cursor:pointer;transition:all .15s;}
+.chip.selected{border-color:var(--green);background:var(--green-glow);color:var(--green);}
+.chip:hover:not(.selected){border-color:var(--border2);}
+.tag{display:inline-block;padding:3px 9px;border-radius:20px;font-size:.72rem;font-weight:500;}
+.tag-sport{background:rgba(0,232,123,.12);color:var(--green);border:1px solid rgba(0,232,123,.25);}
+.tag-level-débutant{background:rgba(0,200,255,.12);color:#00c8ff;border:1px solid rgba(0,200,255,.25);}
+.tag-level-intermédiaire{background:rgba(255,170,51,.12);color:var(--amber);border:1px solid rgba(255,170,51,.25);}
+.tag-level-avancé{background:rgba(255,85,102,.12);color:var(--red);border:1px solid rgba(255,85,102,.25);}
+.avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid var(--border);}
+.avatar-placeholder{width:44px;height:44px;border-radius:50%;background:var(--surface3);display:flex;align-items:center;justify-content:center;font-size:.9rem;font-weight:600;color:var(--green);border:2px solid var(--border);flex-shrink:0;}
+.avatar-lg{width:80px;height:80px;font-size:1.5rem;}
+.avatar-sm{width:32px;height:32px;font-size:.75rem;}
+.verified-badge{display:inline-flex;align-items:center;gap:3px;background:rgba(0,232,123,.12);color:var(--green);font-size:.7rem;padding:2px 7px;border-radius:10px;border:1px solid rgba(0,232,123,.25);}
+.stars{color:var(--amber);font-size:.9rem;letter-spacing:1px;}
+.section{padding:1.5rem;}
+.section-title{font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:1rem;}
+.grid{display:grid;gap:1rem;}
+.grid-2{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));}
+.grid-3{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));}
+.hero{background:linear-gradient(135deg,#0a0a0f 0%,#0f1a12 100%);padding:3rem 1.5rem 2rem;text-align:center;border-bottom:1px solid var(--border);}
+.hero-title{font-family:'Space Grotesk',sans-serif;font-size:2.5rem;font-weight:700;line-height:1.1;margin-bottom:.75rem;}
+.hero-accent{color:var(--green);}
+.hero-sub{color:var(--text-muted);font-size:1rem;margin-bottom:1.5rem;max-width:500px;margin-left:auto;margin-right:auto;}
+.hero-stats{display:flex;gap:2rem;justify-content:center;margin-top:1.5rem;}
+.stat{text-align:center;}
+.stat-num{font-family:'Space Grotesk',sans-serif;font-size:1.5rem;font-weight:700;color:var(--green);}
+.stat-label{font-size:.75rem;color:var(--text-muted);}
+.search-bar{display:flex;gap:.5rem;max-width:600px;margin:0 auto;}
+.filter-row{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem;}
+.listing-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.25rem;transition:all .2s;}
+.listing-card:hover{border-color:var(--border2);transform:translateY(-2px);}
+.listing-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.75rem;}
+.listing-title{font-size:1rem;font-weight:600;margin-bottom:.3rem;}
+.listing-desc{font-size:.85rem;color:var(--text-muted);line-height:1.5;margin-bottom:.75rem;}
+.listing-meta{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;}
+.meta-item{display:flex;align-items:center;gap:4px;font-size:.75rem;color:var(--text-muted);}
+.user-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.25rem;transition:all .2s;cursor:pointer;text-align:center;}
+.user-card:hover{border-color:var(--border2);transform:translateY(-2px);}
+.user-card .avatar-placeholder,.user-card .avatar{margin:0 auto .75rem;}
+.user-name{font-weight:600;margin-bottom:.25rem;}
+.user-bio{font-size:.8rem;color:var(--text-muted);margin-bottom:.75rem;line-height:1.4;}
+.user-sports{display:flex;flex-wrap:wrap;gap:.3rem;justify-content:center;margin-bottom:.5rem;}
+.conv-item{display:flex;align-items:center;gap:.75rem;padding:.75rem 1rem;background:var(--surface);border:1px solid var(--border);border-radius:10px;cursor:pointer;transition:all .15s;}
+.conv-item:hover,.conv-item.active{border-color:var(--green);background:var(--green-glow);}
+.conv-info{flex:1;min-width:0;}
+.conv-name{font-weight:500;font-size:.9rem;}
+.conv-preview{font-size:.78rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.thread{display:flex;flex-direction:column;gap:.5rem;padding:1rem;}
+.msg-row{display:flex;gap:.5rem;align-items:flex-end;}
+.msg-row.mine{flex-direction:row-reverse;}
+.msg-bubble{max-width:70%;padding:.6rem .9rem;border-radius:14px;font-size:.88rem;line-height:1.5;}
+.msg-bubble.mine{background:var(--green);color:#0a0a0f;border-radius:14px 14px 4px 14px;}
+.msg-bubble.theirs{background:var(--surface3);color:#f0f0f0;border-radius:14px 14px 14px 4px;}
+.msg-time{font-size:.68rem;color:var(--text-muted);}
+.notif-item{display:flex;gap:.75rem;padding:.75rem;border-radius:10px;background:var(--surface);border:1px solid var(--border);align-items:flex-start;transition:.15s;}
+.notif-item.unread{border-left:3px solid var(--green);}
+.notif-icon{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface3);font-size:1rem;flex-shrink:0;}
+.notif-title{font-size:.85rem;font-weight:500;}
+.notif-body{font-size:.78rem;color:var(--text-muted);}
+.notif-time{font-size:.7rem;color:var(--text-muted);}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:flex;align-items:center;justify-content:center;padding:1rem;}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:18px;padding:1.75rem;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;}
+.modal-title{font-family:'Space Grotesk',sans-serif;font-size:1.2rem;font-weight:700;margin-bottom:1.25rem;}
+.profile-header{display:flex;gap:1.25rem;align-items:center;margin-bottom:1.5rem;}
+.profile-sports{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem;}
+.rating-card{background:var(--surface2);border-radius:10px;padding:.75rem 1rem;margin-bottom:.5rem;}
+.rating-header{display:flex;align-items:center;gap:.5rem;margin-bottom:.3rem;}
+.rating-comment{font-size:.82rem;color:var(--text-muted);}
+.admin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:1rem;margin-bottom:1.5rem;}
+.admin-stat{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem;text-align:center;}
+.admin-stat-num{font-size:1.8rem;font-weight:700;color:var(--green);}
+.admin-stat-label{font-size:.75rem;color:var(--text-muted);}
+.empty{text-align:center;padding:3rem 1rem;color:var(--text-muted);}
+.empty-icon{font-size:2.5rem;margin-bottom:.75rem;}
+.toast-container{position:fixed;bottom:1.5rem;right:1.5rem;z-index:1000;display:flex;flex-direction:column;gap:.5rem;}
+.toast{background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:.75rem 1rem;font-size:.85rem;display:flex;align-items:center;gap:.5rem;min-width:220px;animation:slideIn .2s ease;}
+.toast.success{border-left:3px solid var(--green);color:var(--green);}
+.toast.error{border-left:3px solid var(--red);color:var(--red);}
+.toast.info{border-left:3px solid #00c8ff;color:#00c8ff;}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px);}to{opacity:1;transform:translateX(0);}}
+.spinner{width:24px;height:24px;border:2px solid var(--border2);border-top-color:var(--green);border-radius:50%;animation:spin .7s linear infinite;margin:auto;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.divider{border:none;border-top:1px solid var(--border);margin:1rem 0;}
+.text-muted{color:var(--text-muted);}
+.text-green{color:var(--green);}
+.text-sm{font-size:.82rem;}
+.flex{display:flex;}
+.flex-center{display:flex;align-items:center;}
+.gap-sm{gap:.5rem;}
+.gap-md{gap:1rem;}
+.mt-sm{margin-top:.5rem;}
+.mt-md{margin-top:1rem;}
+.mb-md{margin-bottom:1rem;}
+.w-full{width:100%;}
+.msg-input-row{display:flex;gap:.5rem;padding:1rem;border-top:1px solid var(--border);}
+.msg-input-row .form-input{flex:1;}
+@media(max-width:600px){
+  .hero-title{font-size:1.8rem;}
+  .hero-stats{gap:1rem;}
+  .grid-2,.grid-3{grid-template-columns:1fr;}
+  .search-bar{flex-direction:column;}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const {useState,useEffect,useRef,useCallback}=React;
+const API="/api";
+
+const SPORTS=["Padel","Football","Musculation","Tennis","Basketball","Running","Natation","Boxe","MMA","Cyclisme","Badminton","Golf"];
+const LEVELS=["Débutant","Intermédiaire","Avancé"];
+const TIME_SLOTS=["Matin","Midi","Après-midi","Soir","Nuit"];
+const GENDER_PREFS=["Mixte","Homme","Femme"];
+const GENDERS=["Homme","Femme","Autre"];
+
+const SPORT_ICONS={Padel:"🎾",Football:"⚽",Musculation:"🏋️‍♂️",Tennis:"🎾",Basketball:"🏀",Running:"🏃‍♂️",Natation:"🏊‍♂️",Boxe:"🥊",MMA:"🤼‍♂️",Cyclisme:"🚴‍♂️",Badminton:"🏸",Golf:"⛳"};
+
+async function apiFetch(path,opts={}){
+  if(path.includes("/users")){
+    return [
+      {user_id: 1, name: "Lucas M.", bio: "Cherche partenaire de Padel régulier", sports: ["Padel", "Tennis"], level: "Intermédiaire", rating_avg: 4.8, rating_count: 5, verified: true},
+      {user_id: 2, name: "Sarah B.", bio: "S'entraîner à la muscu à Villeurbanne", sports: ["Musculation", "Running"], level: "Avancé", rating_avg: 5, rating_count: 2, verified: false},
+      {user_id: 3, name: "Thomas D.", bio: "Dispo pour des foot à 5 en soirée", sports: ["Football"], level: "Débutant", rating_avg: 0, rating_count: 0, verified: false}
+    ];
+  }
+  if(path.includes("/listings")){
+    return [
+      {id: 1, title: "Recherche joueur Padel Lyon 3", description: "Il nous manque un joueur pour un match ce jeudi soir chez Padel Shot.", sport: "Padel", level: "Intermédiaire", city: "Lyon", when: "Jeudi 19h", time_slot: "Soir", gender_pref: "Mixte", user_name: "Lucas M."},
+      {id: 2, title: "Foot à 5 amical", description: "Niveau tranquille, juste pour le plaisir de jouer et courir.", sport: "Football", level: "Débutant", city: "Lyon", when: "Samedi 10h", time_slot: "Matin", gender_pref: "Mixte", user_name: "Thomas D."}
+    ];
+  }
+  if(path.includes("/messages/conversations")){ return []; }
+  if(path.includes("/gyms")){ return []; }
+
+  const res=await fetch(API+path,{credentials:"include",headers:{"Content-Type":"application/json"},...opts});
+  if(!res.ok){
+    let msg="Erreur";
+    try{const d=await res.json();msg=d.detail?.message||d.detail||msg;}catch{}
+    const err=new Error(msg);throw err;
+  }
+  return res.json();
+}
+
+function useToast(){
+  const [toasts,setToasts]=useState([]);
+  const show=useCallback((msg,type="info")=>{
+    const id=Date.now();
+    setToasts(t=>[...t,{id,msg,type}]);
+    setTimeout(()=>setToasts(t=>t.filter(x=>x.id!==id)),3000);
+  },[]);
+  return{toasts,show};
+}
+
+function ToastContainer({toasts}){
+  return <div className="toast-container">{toasts.map(t=>(
+    <div key={t.id} className={`toast ${t.type}`}>{t.msg}</div>
+  ))}</div>;
+}
+
+function Avatar({user,size=""}){
+  const cls=`avatar-placeholder${size?" avatar-"+size:""}`;
+  if(user?.picture) return <img src={user.picture} className={`avatar${size?" avatar-"+size:""}`} alt="" style={size==="lg"?{width:80,height:80}:size==="sm"?{width:32,height:32}:{}}/>
+  return <div className={cls}>{(user?.name||"?")[0].toUpperCase()}</div>;
+}
+
+function Stars({score}){
+  return <span className="stars">{"".repeat(score)}{"☆".repeat(5-score)}</span>;
+}
+
+function NavBar({user,page,setPage,notifCount}){
+  return(
+    <nav className="navbar">
+      <span className="nav-logo" onClick={()=>setPage("home")}>Mate<span>zy</span></span>
+      <div className="nav-actions">
+        {user?(
+          <>
+            <button className={`nav-icon-btn${page==="explore"?" active":""}`} onClick={()=>setPage("explore")}> Explorer</button>
+            <button className={`nav-icon-btn${page==="listings"?" active":""}`} onClick={()=>setPage("listings")}> Annonces</button>
+            <button className={`nav-icon-btn${page==="messages"?" active":""}`} onClick={()=>setPage("messages")}> Messages</button>
+            <button className={`nav-icon-btn${page==="notifications"?" active":""}`} onClick={()=>setPage("notifications")} style={{position:"relative"}}> Notifications
+              {notifCount>0&&<span className="badge" style={{position:"absolute",top:-5,right:-5}}>{notifCount}</span>}
+            </button>
+            <button className={`nav-icon-btn${page==="profile"?" active":""}`} onClick={()=>setPage("profile")}><Avatar user={user} size="sm"/></button>
+            {user.role==="admin"&&<button className={`nav-icon-btn${page==="admin"?" active":""}`} onClick={()=>setPage("admin")}>Admin</button>}
+          </>
+        ):(
+          <>
+            <button className="btn btn-outline btn-sm" onClick={()=>setPage("login")}>Se connecter</button>
+            <button className="btn btn-primary btn-sm" onClick={()=>setPage("register")}>S'inscrire</button>
+          </>
+        )}
+      </div>
+    </nav>
+  );
+}
+
+function AuthPage({mode,onSuccess,setPage,show}){
+  const [form,setForm]=useState({email:"",password:"",name:""});
+  const [loading,setLoading]=useState(false);
+  const set=k=>e=>setForm(f=>({...f,[k]:e.target.value}));
+  async function submit(e){
+    e.preventDefault();setLoading(true);
+    try{
+      const fakeUser = {user_id: 99, name: form.name || "Utilisateur Démo", email: form.email, role: "user", verified: false};
+      onSuccess(fakeUser);show(mode==="login"?"Bienvenue !":"Compte créé !","success");
+    }catch(err){show(err.message,"error");}
+    setLoading(false);
+  }
+  return(
+    <div style={{maxWidth:420,margin:"4rem auto",padding:"0 1rem"}}>
+      <div className="card">
+        <h2 style={{fontFamily:"Space Grotesk",marginBottom:"1.25rem"}}>{mode==="login"?"Se connecter":"Créer un compte"}</h2>
+        <form onSubmit={submit}>
+          {mode==="register"&&<div className="form-group"><label className="form-label">Pseudo</label><input className="form-input" value={form.name} onChange={set("name")} required/></div>}
+          <div className="form-group"><label className="form-label">Email</label><input className="form-input" type="email" value={form.email} onChange={set("email")} required/></div>
+          <div className="form-group"><label className="form-label">Mot de passe</label><input className="form-input" type="password" value={form.password} onChange={set("password")} required/></div>
+          <button className="btn btn-primary w-full" type="submit" disabled={loading}>{loading?<span className="spinner" style={{width:18,height:18}}/>:mode==="login"?"Connexion":"Inscription"}</button>
+        </form>
+        <p className="text-sm text-muted mt-md" style={{textAlign:"center"}}>
+          {mode==="login"?"Pas de compte ?":"Déjà un compte ?"}{" "}
+          <span className="text-green" style={{cursor:"pointer"}} onClick={()=>setPage(mode==="login"?"register":"login")}>{mode==="login"?"S'inscrire":"Se connecter"}</span>
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function HomePage({setPage,user}){
+  const [counts,setCounts]=useState({users:3,listings:2});
+  useEffect(()=>{
+    apiFetch("/users").then(d=>setCounts(c=>({...c,users:d.length}))).catch(()=>{});
+    apiFetch("/listings").then(d=>setCounts(c=>({...c,listings:d.length}))).catch(()=>{});
+  },[]);
+  return(
+    <div>
+      <div className="hero">
+        <h1 className="hero-title">Trouve ton <span className="hero-accent">coéquipier</span><br/>de sport à Lyon</h1>
+        <p className="hero-sub">Rejoins des sportifs autour de toi. Padel, foot, muscu, running… il y a toujours quelqu'un prêt à jouer.</p>
+        <div className="search-bar">
+          <button className="btn btn-primary" onClick={()=>setPage("explore")}> Explorer les sportifs</button>
+          <button className="btn btn-outline" onClick={()=>setPage("listings")}> Voir les annonces</button>
+        </div>
+        <div className="hero-stats">
+          <div className="stat"><div className="stat-num">{counts.users||"–"}</div><div className="stat-label">Sportifs</div></div>
+          <div className="stat"><div className="stat-num">{counts.listings||"–"}</div><div className="stat-label">Annonces</div></div>
+          <div className="stat"><div className="stat-num">{SPORTS.length}</div><div className="stat-label">Sports</div></div>
+        </div>
+      </div>
+      <div className="section">
+        <p className="section-title">Sports disponibles</p>
+        <div style={{display:"flex",flexWrap:"wrap",gap:".5rem",marginBottom:"1.5rem"}}>
+          {SPORTS.map(s=><button key={s} className="chip" onClick={()=>setPage("explore")}>{SPORT_ICONS[s]} {s}</button>)}
+        </div>
+        {!user&&(
+          <div className="card" style={{background:"linear-gradient(135deg,#0f1a12,#13131a)",borderColor:"rgba(0,232,123,.3)",textAlign:"center",padding:"2rem"}}>
+            <h3 style={{fontFamily:"Space Grotesk",marginBottom:".5rem"}}>Rejoins la communauté</h3>
+            <p className="text-muted text-sm" style={{marginBottom:"1rem"}}>Crée ton profil, publie des annonces et trouve des partenaires sportifs près de chez toi.</p>
+            <button className="btn btn-primary" onClick={()=>setPage("register")}>Commencer gratuitement</button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ExplorePage({currentUser,show,setPage,setTargetUser}){
+  const [users,setUsers]=useState([]);
+  const [loading,setLoading]=useState(true);
+  const [filters,setFilters]=useState({sport:"",level:"",q:""});
+  async function load(){
+    setLoading(true);
+    try{
+      const params=new URLSearchParams();
+      if(filters.sport)params.set("sport",filters.sport);
+      if(filters.level)params.set("level",filters.level);
+      if(filters.q)params.set("q",filters.q);
+      const data=await apiFetch(`/users?${params}`);
+      setUsers(data.filter(u=>u.user_id!==currentUser?.user_id));
+    }catch(err){show(err.message,"error");}
+    setLoading(false);
+  }
+  useEffect(()=>{load();}, [filters]);
+  return(
+    <div className="section">
+      <p className="section-title">Explorer les sportifs</p>
+      <div className="filter-row">
+        <input className="form-input" style={{maxWidth:200}} placeholder="Rechercher…" value={filters.q} onChange={e=>setFilters(f=>({...f,q:e.target.value}))}/>
+        <select className="form-input" style={{maxWidth:160}} value={filters.sport} onChange={e=>setFilters(f=>({...f,sport:e.target.value}))}>
+          <option value="">Tous les sports</option>
+          {SPORTS.map(s=><option key={s}>{s}</option>)}
+        </select>
+        <select className="form-input" style={{maxWidth:160}} value={filters.level} onChange={e=>setFilters(f=>({...f,level:e.target.value}))}>
+          <option value="">Tous niveaux</option>
+          {LEVELS.map(l=><option key={l}>{l}</option>)}
+        </select>
+      </div>
+      {loading?<div className="spinner mt-md"/>:users.length===0?
+        <div className="empty"><p>Aucun sportif trouvé</p></div>:
+        <div className="grid grid-3">
+          {users.map(u=>(
+            <div className="user-card" key={u.user_id} onClick={()=>{setTargetUser(u);setPage("user-profile");}}>
+              <Avatar user={u}/>
+              <div className="user-name">{u.name}{u.verified&&<span className="verified-badge" style={{marginLeft:6}}> Vérifié</span>}</div>
+              {u.rating_count>0&&<div><Stars score={Math.round(u.rating_avg)}/> <span className="text-sm text-muted">({u.rating_count})</span></div>}
+              <div className="user-bio">{u.bio||"Aucune bio"}</div>
+              <div className="user-sports">{(u.sports||[]).map(s=><span key={s} className="tag tag-sport">{SPORT_ICONS[s]} {s}</span>)}</div>
+              {u.level&&<span className={`tag tag-level-${u.level.toLowerCase()}`}>{u.level}</span>}
+            </div>
+          ))}
+        </div>
+      }
+    </div>
+  );
+}
+
+function UserProfilePage({targetUser,currentUser,show,setPage,setMessageTarget}){
+  const [user,setUser]=useState(targetUser);
+  const [ratings,setRatings]=useState([]);
+  const [isFav,setIsFav]=useState(false);
+  const [myScore,setMyScore]=useState(0);
+  const [comment,setComment]=useState("");
+  const [sending,setSending]=useState(false);
+  useEffect(()=>{
+    if(!targetUser)return;
+    apiFetch(`/users/${targetUser.user_id}`).then(setUser).catch(()=>{});
+    apiFetch(`/ratings/${targetUser.user_id}`).then(setRatings).catch(()=>{});
+    if(currentUser) apiFetch("/favorites/ids").then(ids=>setIsFav(ids.includes(targetUser.user_id))).catch(()=>{});
+  },[targetUser,currentUser]);
+  async function toggleFav(){
+    if(!currentUser){show("Connecte-toi d'abord","error");return;}
+    try{
+      if(isFav){await apiFetch(`/favorites/${user.user_id}`,{method:"DELETE"});setIsFav(false);show("Retiré des favoris");}
+      else{await apiFetch(`/favorites/${user.user_id}`,{method:"POST"});setIsFav(true);show("Ajouté aux favoris","success");}
+    }catch(err){show(err.message,"error");}
+  }
+  async function submitRating(){
+    if(!currentUser){show("Connecte-toi d'abord","error");return;}
+    if(!myScore){show("Choisis une note","error");return;}
+    setSending(true);
+    try{
+      await apiFetch("/ratings",{method:"POST",body:JSON.stringify({to_user_id:user.user_id,score:myScore,comment})});
+      show("Avis envoyé !","success");
+      const [updUser,updRatings]=await Promise.all([apiFetch(`/users/${user.user_id}`),apiFetch(`/ratings/${user.user_id}`)]);
+      setUser(updUser);setRatings(updRatings);setMyScore(0);setComment("");
+    }catch(err){show(err.message,"error");}
+    setSending(false);
+  }
+  if(!user)return <div className="section"><div className="spinner"/></div>;
+  return(
+    <div className="section" style={{maxWidth:640,margin:"0 auto"}}>
+      <button className="btn btn-ghost btn-sm" onClick={()=>setPage("explore")}> Retour</button>
+      <div className="card mt-md">
+        <div className="profile-header">
+          <Avatar user={user} size="lg"/>
+          <div style={{flex:1}}>
+            <div style={{display:"flex",alignItems:"center",gap:".5rem",flexWrap:"wrap"}}>
+              <h2 style={{fontFamily:"Space Grotesk"}}>{user.name}</h2>
+              {user.verified&&<span className="verified-badge"> Vérifié</span>}
+            </div>
+            {user.rating_count>0&&<div className="flex-center gap-sm mt-sm"><Stars score={Math.round(user.rating_avg)}/><span className="text-sm text-muted">{user.rating_avg.toFixed(1)} ({user.rating_count} avis)</span></div>}
+            <p className="text-sm text-muted mt-sm">{user.bio||"Aucune bio"}</p>
+            <div className="profile-sports">{(user.sports||[]).map(s=><span key={s} className="tag tag-sport">{SPORT_ICONS[s]} {s}</span>)}</div>
+          </div>
+        </div>
+        <div style={{display:"flex",gap:".5rem",flexWrap:"wrap"}}>
+          {currentUser&&currentUser.user_id!==user.user_id&&(
+            <>
+              <button className="btn btn-primary btn-sm" onClick={()=>{setMessageTarget(user);setPage("messages");}}> Envoyer un message</button>
+              <button className={`btn btn-sm ${isFav?"btn-danger":"btn-outline"}`} onClick={toggleFav}>{isFav?" Retirer":" Favori"}</button>
+            </>
+          )}
+        </div>
+      </div>
+      {currentUser&&currentUser.user_id!==user.user_id&&(
+        <div className="card mt-md">
+          <p className="section-title" style={{marginBottom:".75rem"}}>Laisser un avis</p>
+          <div style={{display:"flex",gap:".5rem",marginBottom:".75rem"}}>
+            {[1,2,3,4,5].map(n=><button key={n} onClick={()=>setMyScore(n)} style={{fontSize:"1.5rem",background:"none",border:"none",cursor:"pointer",opacity:n<=myScore?1:.3}}>★</button>)}
+          </div>
+          <textarea className="form-input" placeholder="Commentaire (optionnel)" value={comment} onChange={e=>setComment(e.target.value)} style={{marginBottom:".75rem"}}/>
+          <button className="btn btn-primary btn-sm" onClick={submitRating} disabled={sending}>{sending?<span className="spinner" style={{width:14,height:14}}/>:"Envoyer"}</button>
+        </div>
+      )}
+      {ratings.length>0&&(
+        <div className="mt-md">
+          <p className="section-title">Avis</p>
+          {ratings.map(r=>(
+            <div key={r.id} className="rating-card">
+              <div className="rating-header"><Stars score={r.score}/><span className="text-sm text-muted">{new Date(r.created_at).toLocaleDateString("fr")}</span></div>
+              {r.comment&&<p className="rating-comment">{r.comment}</p>}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ListingsPage({currentUser,show}){
+  const [listings,setListings]=useState([]);
+  const [loading,setLoading]=useState(true);
+  const [filters,setFilters]=useState({sport:"",level:"",time_slot:""});
+  const [showCreate,setShowCreate]=useState(false);
+  const [gyms,setGyms]=useState([]);
+  async function load(){
+    setLoading(true);
+    try{
+      const params=new URLSearchParams();
+      if(filters.sport)params.set("sport",filters.sport);
+      if(filters.level)params.set("level",filters.level);
+      if(filters.time_slot)params.set("time_slot",filters.time_slot);
+      const data=await apiFetch(`/listings?${params}`);setListings(data);
+    }catch(err){show(err.message,"error");}
+    setLoading(false);
+  }
+  useEffect(()=>{load();}, [filters]);
+  useEffect(()=>{apiFetch("/gyms").then(setGyms).catch(()=>{});},[]);
+  async function deleteListing(id){
+    try{await apiFetch(`/listings/${id}`,{method:"DELETE"});show("Annonce supprimée","success");load();}
+    catch(err){show(err.message,"error");}
+  }
+  return(
+    <div className="section">
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"1rem"}}>
+        <p className="section-title" style={{margin:0}}>Annonces sportives</p>
+        {currentUser&&<button className="btn btn-primary btn-sm" onClick={()=>setShowCreate(true)}>+ Publier</button>}
+      </div>
+      <div className="filter-row">
+        <select className="form-input" style={{maxWidth:160}} value={filters.sport} onChange={e=>setFilters(f=>({...f,sport:e.target.value}))}>
+          <option value="">Tous les sports</option>
+          {SPORTS.map(s=><option key={s}>{s}</option>)}
+        </select>
+        <select className="form-input" style={{maxWidth:160}} value={filters.level} onChange={e=>setFilters(f=>({...f,level:e.target.value}))}>
+          <option value="">Tous niveaux</option>
+          {LEVELS.map(l=><option key={l}>{l}</option>)}
+        </select>
+        <select className="form-input" style={{maxWidth:160}} value={filters.time_slot} onChange={e=>setFilters(f=>({...f,time_slot:e.target.value}))}>
+          <option value="">Tout créneau</option>
+          {TIME_SLOTS.map(t=><option key={t}>{t}</option>)}
+        </select>
+      </div>
+      {loading?<div className="spinner mt-md"/>:listings.length===0?
+        <div className="empty"><p>Aucune annonce</p></div>:
+        <div className="grid grid-2">
+          {listings.map(l=>(
+            <div className="listing-card" key={l.id}>
+              <div className="listing-header">
+                <div>
+                  <div style={{display:"flex",gap:".4rem",marginBottom:".4rem",flexWrap:"wrap"}}>
+                    <span className="tag tag-sport">{SPORT_ICONS[l.sport]} {l.sport}</span>
+                    <span className={`tag tag-level-${l.level?.toLowerCase()}`}>{l.level}</span>
+                  </div>
+                  <div className="listing-title">{l.title}</div>
+                </div>
+                {currentUser?.user_id===l.user_id&&<button className="btn btn-ghost btn-sm" onClick={()=>deleteListing(l.id)}>❌</button>}
+              </div>
+              <div className="listing-desc">{l.description}</div>
+              <div className="listing-meta">
+                <span className="meta-item">📍 {l.city}</span>
+                <span className="meta-item">📅 {l.when}</span>
+                <span className="meta-item">🕒 {l.time_slot}</span>
+                <span className="meta-item">👥 {l.gender_pref}</span>
+              </div>
+              <hr className="divider"/>
+              <div className="flex-center gap-sm">
+                <Avatar user={{name:l.user_name,picture:l.user_picture}} size="sm"/>
+                <span className="text-sm">{l.user_name}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      }
+      {showCreate&&currentUser&&<CreateListingModal gyms={gyms} show={show} onClose={()=>setShowCreate(false)} onCreated={()=>{setShowCreate(false);load();}}/>}
+    </div>
+  );
+}
+
+function CreateListingModal({gyms,show,onClose,onCreated}){
+  const [form,setForm]=useState({sport:"Padel",title:"",description:"",level:"Débutant",city:"Lyon",when:"",gym_id:"",time_slot:"Soir",gender_pref:"Mixte"});
+  const [loading,setLoading]=useState(false);
+  const set=k=>e=>setForm(f=>({...f,[k]:e.target.value}));
+  async function submit(e){
+    e.preventDefault();setLoading(true);
+    try{await apiFetch("/listings",{method:"POST",body:JSON.stringify(form)});show("Annonce publiée !","success");onCreated();}
+    catch(err){show(err.message,"error");}
+    setLoading(false);
+  }
+  const filteredGyms=gyms.filter(g=>g.sports.includes(form.sport));
+  return(
+    <div className="modal-overlay" onClick={e=>{if(e.target===e.currentTarget)onClose();}}>
+      <div className="modal">
+        <h2 className="modal-title">Publier une annonce</h2>
+        <form onSubmit={submit}>
+          <div className="form-group"><label className="form-label">Sport</label><select className="form-input" value={form.sport} onChange={set("sport")}>{SPORTS.map(s=><option key={s}>{s}</option>)}</select></div>
+          <div className="form-group"><label className="form-label">Titre</label><input className="form-input" value={form.title} onChange={set("title")} placeholder="Ex: Cherche partenaire padel niveau inter" required/></div>
+          <div className="form-group"><label className="form-label">Description</label><textarea className="form-input" value={form.description} onChange={set("description")} placeholder="Décris ta recherche…" required/></div>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:".75rem"}}>
+            <div className="form-group"><label className="form-label">Niveau</label><select className="form-input" value={form.level} onChange={set("level")}>{LEVELS.map(l=><option key={l}>{l}</option>)}</select></div>
+            <div className="form-group"><label className="form-label">Créneau</label><select className="form-input" value={form.time_slot} onChange={set("time_slot")}>{TIME_SLOTS.map(t=><option key={t}>{t}</option>)}</select></div>
+          </div>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:".75rem"}}>
+            <div className="form-group"><label className="form-label">Ville</label><input className="form-input" value={form.city} onChange={set("city")}/></div>
+            <div className="form-group"><label className="form-label">Quand ?</label><input className="form-input" value={form.when} onChange={set("when")} placeholder="Ex: Samedi 18h" required/></div>
+          </div>
+          <div className="form-group"><label className="form-label">Préférence</label><select className="form-input" value={form.gender_pref} onChange={set("gender_pref")}>{GENDER_PREFS.map(g=><option key={g}>{g}</option>)}</select></div>
+          {filteredGyms.length>0&&<div className="form-group"><label className="form-label">Lieu (optionnel)</label><select className="form-input" value={form.gym_id} onChange={set("gym_id")}><option value="">Aucun lieu spécifique</option>{filteredGyms.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select></div>}
+          <div style={{display:"flex",gap:".5rem",justifyContent:"flex-end",marginTop:"1rem"}}>
+            <button type="button" className="btn btn-outline btn-sm" onClick={onClose}>Annuler</button>
+            <button type="submit" className="btn btn-primary btn-sm" disabled={loading}>{loading?<span className="spinner" style={{width:14,height:14}}/>:"Publier"}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function MessagesPage({currentUser,messageTarget,show}){
+  const [convs,setConvs]=useState([]);
+  const [activePartner,setActivePartner]=useState(messageTarget||null);
+  const [thread,setThread]=useState([]);
+  const [text,setText]=useState("");
+  const [sending,setSending]=useState(false);
+  const [confirmPhone,setConfirmPhone]=useState(false);
+  const endRef=useRef();
+  async function loadConvs(){try{const data=await apiFetch("/messages/conversations");setConvs(data);}catch(err){show(err.message,"error");}}
+  async function loadThread(partner){try{const data=await apiFetch(`/messages/${partner.user_id}`);setThread(data);}catch(err){show(err.message,"error");}}
+  useEffect(()=>{if(currentUser)loadConvs();}, [currentUser]);
+  useEffect(()=>{if(activePartner)loadThread(activePartner);}, [activePartner]);
+  useEffect(()=>{endRef.current?.scrollIntoView({behavior:"smooth"});}, [thread]);
+  async function sendMsg(force=false){
+    if(!text.trim()||!activePartner)return;
+    setSending(true);
+    try{
+      await apiFetch("/messages",{method:"POST",body:JSON.stringify({to_user_id:activePartner.user_id,content:text,confirm_phone:force})});
+      setText("");setConfirmPhone(false);
+      await loadThread(activePartner);await loadConvs();
+    }catch(err){
+      if(err.message?.includes("numéro")){setConfirmPhone(true);}
+      else show(err.message,"error");
+    }
+    setSending(false);
+  }
+  if(!currentUser)return <div className="section empty"><p>Connecte-toi pour accéder aux messages</p></div>;
+  return(
+    <div style={{display:"flex",height:"calc(100vh - 120px)"}}>
+      <div style={{width:260,borderRight:"1px solid var(--border)",overflow:"auto",flexShrink:0}}>
+        <div style={{padding:"1rem"}}><p className="section-title" style={{margin:0}}>Conversations</p></div>
+        <div style={{padding:"0 .75rem"}}>
+          {convs.length===0&&<p className="text-sm text-muted" style={{padding:".5rem 0"}}>Aucune conversation</p>}
+          {convs.map(c=>(
+            <div key={c.partner.user_id} className={`conv-item${activePartner?.user_id===c.partner.user_id?" active":""}`} onClick={()=>setActivePartner(c.partner)}>
+              <Avatar user={c.partner} size="sm"/>
+              <div className="conv-info"><div className="conv-name">{c.partner.name}</div><div className="conv-preview">{c.last.content}</div></div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div style={{flex:1,display:"flex",flexDirection:"column",overflow:"hidden"}}>
+        {activePartner?(
+          <>
+            <div style={{padding:".75rem 1rem",borderBottom:"1px solid var(--border)",display:"flex",alignItems:"center",gap:".75rem"}}>
+              <Avatar user={activePartner} size="sm"/><span style={{fontWeight:500}}>{activePartner.name}</span>
+            </div>
+            <div className="thread" style={{flex:1,overflow:"auto"}}>
+              {thread.map(m=>(
+                <div key={m.id} className={`msg-row${m.from_user_id===currentUser.user_id?" mine":""}`}>
+                  <div className={`msg-bubble${m.from_user_id===currentUser.user_id?" mine":" theirs"}`}>{m.content}</div>
+                  <span className="msg-time">{new Date(m.created_at).toLocaleTimeString("fr",{hour:"2-digit",minute:"2-digit"})}</span>
+                </div>
+              ))}
+              <div ref={endRef}/>
+            </div>
+            {confirmPhone&&(
+              <div style={{padding:".75rem 1rem",background:"rgba(255,170,51,.1)",borderTop:"1px solid var(--amber)",fontSize:".82rem",color:"var(--amber)"}}>
+                Numéro détecté. Matezy recommande de rester sur la messagerie.
+                <div style={{marginTop:".5rem",display:"flex",gap:".5rem"}}>
+                  <button className="btn btn-sm btn-outline" onClick={()=>sendMsg(true)}>Envoyer quand même</button>
+                  <button className="btn btn-sm btn-ghost" onClick={()=>setConfirmPhone(false)}>Annuler</button>
+                </div>
+              </div>
+            )}
+            <div className="msg-input-row">
+              <input className="form-input" placeholder="Ton message…" value={text} onChange={e=>setText(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMsg();}}}/>
+              <button className="btn btn-primary btn-sm" onClick={()=>sendMsg()} disabled={sending||!text.trim()}>Envoyer</button>
+            </div>
+          </>
+        ):(
+          <div className="empty"><p>Sélectionne une conversation</p></div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function NotificationsPage({currentUser,show,onRead}){
+  const [notifs,setNotifs]=useState([]);
+  const [loading,setLoading]=useState(true);
+  async function load(){
+    setLoading(true);
+    try{const data=await apiFetch("/notifications");setNotifs(data.items || []);onRead(0);}
+    catch(err){show(err.message,"error");}
+    setLoading(false);
+  }
+  async function readAll(){try{await apiFetch("/notifications/read-all",{method:"POST"});load();}catch(err){show(err.message,"error");}}
+  useEffect(()=>{if(currentUser)load();}, [currentUser]);
+  const ICONS={new_message:"💬",new_rating:"⭐",new_favorite:"❤️",favorite_listing:"📌"};
+  if(!currentUser)return <div className="section empty"><p>Connecte-toi</p></div>;
+  return(
+    <div className="section">
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"1rem"}}>
+        <p className="section-title" style={{margin:0}}>Notifications</p>
+        <button className="btn btn-ghost btn-sm" onClick={readAll}>Tout lire</button>
+      </div>
+      {loading?<div className="spinner"/>:notifs.length===0?
+        <div className="empty"><p>Aucune notification</p></div>:
+        <div style={{display:"flex",flexDirection:"column",gap:".5rem"}}>
+          {notifs.map(n=>(
+            <div key={n.id} className={`notif-item${!n.read?" unread":""}`}>
+              <div className="notif-icon">{ICONS[n.type]||""}</div>
+              <div style={{flex:1}}>
+                <div className="notif-title">{n.title}</div>
+                <div className="notif-body">{n.body}</div>
+                <div className="notif-time">{new Date(n.created_at).toLocaleString("fr")}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      }
+    </div>
+  );
+}
+
+function ProfilePage({currentUser,setCurrentUser,show,setPage}){
+  const [form,setForm]=useState({name:currentUser?.name||"",bio:currentUser?.bio||"",city:currentUser?.city||"Lyon",level:currentUser?.level||"",sports:currentUser?.sports||[],gender:currentUser?.gender||""});
+  const [saving,setSaving]=useState(false);
+  const [favorites,setFavorites]=useState([]);
+  const [verifying,setVerifying]=useState(false);
+  const [challenge,setChallenge]=useState(null);
+  const [tab,setTab]=useState("profile");
+  const fileRef=useRef();
+  useEffect(()=>{apiFetch("/favorites").then(setFavorites).catch(()=>{});},);
+  async function save(){
+    setSaving(true);
+    try{const updated=await apiFetch("/profile",{method:"PUT",body:JSON.stringify(form)});setCurrentUser(updated);show("Profil mis à jour","success");}
+    catch(err){show(err.message,"error");}
+    setSaving(false);
+  }
+  async function uploadPicture(e){
+    const file=e.target.files[0];if(!file)return;
+    const reader=new FileReader();
+    reader.onload=async ev=>{
+      const b64=ev.target.result.split(",")[1];
+      try{
+        const res=await apiFetch("/profile/picture",{method:"POST",body:JSON.stringify({image_base64:b64})});
+        if(res.approved){setCurrentUser(u=>({...u,picture:res.picture}));show("Photo mise à jour","success");}
+        else show(res.reason||"Photo refusée","error");
+      }catch(err){show(err.message,"error");}
+    };
+    reader.readAsDataURL(file);
+  }
+  async function startVerif(){
+    try{const data=await apiFetch("/verification/start",{method:"POST"});setChallenge(data);setVerifying(true);}
+    catch(err){show(err.message,"error");}
+  }
+  async function submitSelfie(e){
+    const file=e.target.files[0];if(!file||!challenge)return;
+    const reader=new FileReader();
+    reader.onload=async ev=>{
+      const b64=ev.target.result.split(",")[1];
+      try{
+        const res=await apiFetch("/verification/selfie",{method:"POST",body:JSON.stringify({image_base64:b64,gesture:challenge.gesture})});
+        if(res.approved){show("Compte vérifié !","success");setVerifying(false);const me=await apiFetch("/auth/me");setCurrentUser(me);}
+        else show(res.reason||"Vérification échouée","error");
+      }catch(err){show(err.message,"error");}
+    };
+    reader.readAsDataURL(file);
+  }
+  async function deleteAccount(){
+    if(!confirm("Supprimer définitivement ton compte ?"))return;
+    try{await apiFetch("/account",{method:"DELETE"});setCurrentUser(null);show("Compte supprimé");setPage("home");}
+    catch(err){show(err.message,"error");}
+  }
+  async function logout(){
+    await apiFetch("/auth/logout",{method:"POST"}).catch(()=>{});
+    setCurrentUser(null);setPage("home");
+  }
+  if(!currentUser)return <div className="section empty"><p>Connecte-toi</p></div>;
+  return(
+    <div style={{maxWidth:640,margin:"0 auto"}}>
+      <div className="tabs">
+        {["profile","favorites","security"].map(t=>(
+          <button key={t} className={`tab${tab===t?" active":""}`} onClick={()=>setTab(t)}>
+            {t==="profile"?"Mon profil":t==="favorites"?"Favoris":"Sécurité"}
+          </button>
+        ))}
+      </div>
+      {tab==="profile"&&(
+        <div className="section">
+          <div style={{display:"flex",alignItems:"center",gap:"1rem",marginBottom:"1.5rem"}}>
+            <div style={{position:"relative",cursor:"pointer"}} onClick={()=>fileRef.current.click()}>
+              <Avatar user={currentUser} size="lg"/>
+              <div style={{position:"absolute",bottom:0,right:0,background:"var(--green)",borderRadius:"50%",width:22,height:22,display:"flex",alignItems:"center",justifyContent:"center",fontSize:".7rem"}}>📷</div>
+            </div>
+            <input ref={fileRef} type="file" accept="image/*" style={{display:"none"}} onChange={uploadPicture}/>
+            <div>
+              <h2 style={{fontFamily:"Space Grotesk"}}>{currentUser.name}</h2>
+              <p className="text-sm text-muted">{currentUser.email}</p>
+              {currentUser.verified?<span className="verified-badge"> Vérifié</span>:<span className="text-sm text-muted">Non vérifié</span>}
+            </div>
+          </div>
+          <div className="form-group"><label className="form-label">Pseudo</label><input className="form-input" value={form.name} onChange={e=>setForm(f=>({...f,name:e.target.value}))}/></div>
+          <div className="form-group"><label className="form-label">Bio</label><textarea className="form-input" value={form.bio} onChange={e=>setForm(f=>({...f,bio:e.target.value}))} placeholder="Présente-toi en quelques mots…"/></div>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:".75rem"}}>
+            <div className="form-group"><label className="form-label">Ville</label><input className="form-input" value={form.city} onChange={e=>setForm(f=>({...f,city:e.target.value}))}/></div>
+            <div className="form-group"><label className="form-label">Niveau</label><select className="form-input" value={form.level} onChange={e=>setForm(f=>({...f,level:e.target.value}))}><option value="">Sélectionner</option>{LEVELS.map(l=><option key={l}>{l}</option>)}</select></div>
+          </div>
+          <div className="form-group"><label className="form-label">Genre</label><select className="form-input" value={form.gender} onChange={e=>setForm(f=>({...f,gender:e.target.value}))}><option value="">Préférer ne pas dire</option>{GENDERS.map(g=><option key={g}>{g}</option>)}</select></div>
+          <div className="form-group">
+            <label className="form-label">Sports pratiqués</label>
+            <div style={{display:"flex",flexWrap:"wrap",gap:".4rem"}}>
+              {SPORTS.map(s=><span key={s} className={`chip${form.sports.includes(s)?" selected":""}`} onClick={()=>setForm(f=>({...f,sports:f.sports.includes(s)?f.sports.filter(x=>x!==s):[...f.sports,s]}))}>{SPORT_ICONS[s]} {s}</span>)}
+            </div>
+          </div>
+          <div style={{display:"flex",gap:".5rem",flexWrap:"wrap",marginTop:"1rem"}}>
+            <button className="btn btn-primary" onClick={save} disabled={saving}>{saving?<span className="spinner" style={{width:14,height:14}}/>:"Sauvegarder"}</button>
+            <button className="btn btn-outline" onClick={logout}>Se déconnecter</button>
+          </div>
+        </div>
+      )}
+      {tab==="favorites"&&(
+        <div className="section">
+          <p className="section-title">Mes favoris</p>
+          {favorites.length===0?<div className="empty"><p>Aucun favori</p></div>:
+            <div className="grid grid-3">{favorites.map(u=>(
+              <div className="user-card" key={u.user_id}>
+                <Avatar user={u}/><div className="user-name">{u.name}</div>
+                <div className="user-sports">{(u.sports||[]).slice(0,3).map(s=><span key={s} className="tag tag-sport">{SPORT_ICONS[s]} {s}</span>)}</div>
+              </div>
+            ))}</div>
+          }
+        </div>
+      )}
+      {tab==="security"&&(
+        <div className="section">
+          <p className="section-title">Vérification du compte</p>
+          {currentUser.verified?(
+            <div className="card"><p> Ton compte est vérifié !</p></div>
+          ):(
+            <div className="card">
+              <p className="text-sm text-muted" style={{marginBottom:"1rem"}}>Vérifie ton identité avec un selfie pour obtenir le badge vérifié.</p>
+              {!verifying?(
+                <button className="btn btn-primary btn-sm" onClick={startVerif}>Commencer la vérification</button>
+              ):(
+                <div>
+                  <div style={{padding:"1rem",background:"var(--surface2)",borderRadius:10,marginBottom:"1rem"}}>
+                    <p className="text-sm" style={{marginBottom:".5rem"}}>Fais le geste : <strong style={{color:"var(--green)"}}>{challenge?.label}</strong></p>
+                    <p className="text-sm text-muted">Prends un selfie en faisant ce geste.</p>
+                  </div>
+                  <input type="file" accept="image/*" capture="user" onChange={submitSelfie}/>
+                </div>
+              )}
+            </div>
+          )}
+          <hr className="divider" style={{margin:"1.5rem 0"}}/>
+          <p className="section-title">Zone danger</p>
+          <button className="btn btn-danger btn-sm" onClick={deleteAccount}>Supprimer mon compte</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function AdminPage({show}){
+  const [stats,setStats]=useState({users:3,verified:1,listings:2,messages:0,ratings:7,favorites:0});
+  const [users,setUsers]=useState([]);
+  const [listings,setListings]=useState([]);
+  const [tab,setTab]=useState("stats");
+  useEffect(()=>{
+    apiFetch("/admin/stats").then(setStats).catch(()=>{});
+    apiFetch("/admin/users").then(setUsers).catch(()=>{});
+    apiFetch("/admin/listings").then(setListings).catch(()=>{});
+  },[]);
+  async function delUser(uid){
+    if(!confirm("Supprimer ?"))return;
+    try{await apiFetch(`/admin/users/${uid}`,{method:"DELETE"});setUsers(u=>u.filter(x=>x.user_id!==uid));show("Supprimé","success");}
+    catch(err){show(err.message,"error");}
+  }
+  async function delListing(id){
+    try{await apiFetch(`/admin/listings/${id}`,{method:"DELETE"});setListings(l=>l.filter(x=>x.id!==id));show("Supprimé","success");}
+    catch(err){show(err.message,"error");}
+  }
+  return(
+    <div>
+      <div className="tabs">
+        {["stats","users","listings"].map(t=>(
+          <button key={t} className={`tab${tab===t?" active":""}`} onClick={()=>setTab(t)}>
+            {t==="stats"?"Statistiques":t==="users"?"Utilisateurs":"Annonces"}
+          </button>
+        ))}
+      </div>
+      {tab==="stats"&&stats&&(
+        <div className="section">
+          <p className="section-title">Tableau de bord</p>
+          <div className="admin-grid">
+            {[["Utilisateurs",stats.users,"👥"],["Vérifiés",stats.verified,"✅"],["Annonces",stats.listings,"📌"],["Messages",stats.messages,"💬"],["Avis",stats.ratings,"⭐"],["Favoris",stats.favorites,"❤️"]].map(([label,num,icon])=>(
+              <div key={label} className="admin-stat"><div style={{fontSize:"1.5rem"}}>{icon}</div><div className="admin-stat-num">{num}</div><div className="admin-stat-label">{label}</div></div>
+            ))}
+          </div>
+        </div>
+      )}
+      {tab==="users"&&(
+        <div className="section">
+          <p className="section-title">Utilisateurs ({users.length})</p>
+          <div style={{display:"flex",flexDirection:"column",gap:".5rem"}}>
+            {users.map(u=>(
+              <div key={u.user_id} style={{display:"flex",alignItems:"center",gap:".75rem",padding:".75rem 1rem",background:"var(--surface)",border:"1px solid var(--border)",borderRadius:10}}>
+                <Avatar user={u} size="sm"/>
+                <div style={{flex:1}}><span style={{fontWeight:500}}>{u.name}</span><span className="text-sm text-muted" style={{marginLeft:".5rem"}}>{u.email}</span>{u.role==="admin"&&<span className="tag tag-sport" style={{marginLeft:".5rem"}}>admin</span>}{u.verified&&<span className="verified-badge" style={{marginLeft:".5rem"}}></span>}</div>
+                {u.role!=="admin"&&<button className="btn btn-danger btn-sm" onClick={()=>delUser(u.user_id)}>Supprimer</button>}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+      {tab==="listings"&&(
+        <div className="section">
+          <p className="section-title">Annonces ({listings.length})</p>
+          <div style={{display:"flex",flexDirection:"column",gap:".5rem"}}>
+            {listings.map(l=>(
+              <div key={l.id} style={{display:"flex",alignItems:"center",gap:".75rem",padding:".75rem 1rem",background:"var(--surface)",border:"1px solid var(--border)",borderRadius:10}}>
+                <span className="tag tag-sport">{l.sport}</span>
+                <div style={{flex:1}}><span style={{fontWeight:500}}>{l.title}</span><span className="text-sm text-muted" style={{marginLeft:".5rem"}}>par {l.user_name}</span></div>
+                <button className="btn btn-danger btn-sm" onClick={()=>delListing(l.id)}>Supprimer</button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function App(){
+  const [user,setUser]=useState(null);
+  const [page,setPage]=useState("home");
+  const [loading,setLoading]=useState(false);
+  const [targetUser,setTargetUser]=useState(null);
+  const [messageTarget,setMessageTarget]=useState(null);
+  const [notifCount,setNotifCount]=useState(0);
+  const {toasts,show}=useToast();
+
+  useEffect(()=>{
+    apiFetch("/auth/me").then(u=>{setUser(u);}).catch(()=>{});
+  },[]);
+
+  useEffect(()=>{
+    if(!user)return;
+    const poll=()=>apiFetch("/notifications").then(d=>setNotifCount(d.unread || 0)).catch(()=>{});
+    poll();const iv=setInterval(poll,30000);return()=>clearInterval(iv);
+  },[user]);
+
+  if(loading)return <div style={{display:"flex",justifyContent:"center",alignItems:"center",height:"100vh"}}><div className="spinner"/></div>;
+  function nav(p){setPage(p);window.scrollTo(0,0);}
+  return(
+    <div className="app">
+      <NavBar user={user} page={page} setPage={nav} notifCount={notifCount}/>
+      {page==="home"&&<HomePage setPage={nav} user={user}/>}
+      {page==="explore"&&<ExplorePage currentUser={user} show={show} setPage={nav} setTargetUser={setTargetUser}/>}
+      {page==="listings"&&<ListingsPage currentUser={user} show={show} setPage={nav}/>}
+      {page==="messages"&&<MessagesPage currentUser={user} messageTarget={messageTarget} show={show}/>}
+      {page==="notifications"&&<NotificationsPage currentUser={user} show={show} onRead={()=>setNotifCount(0)}/>}
+      {page==="profile"&&<ProfilePage currentUser={user} setCurrentUser={setUser} show={show} setPage={nav}/>}
+      {page==="user-profile"&&<UserProfilePage targetUser={targetUser} currentUser={user} show={show} setPage={nav} setMessageTarget={u=>{setMessageTarget(u);nav("messages");}}/>}
+      {page==="admin"&&user?.role==="admin"&&<AdminPage show={show}/>}
+      {(page==="login"||page==="register")&&<AuthPage mode={page} onSuccess={u=>{setUser(u);nav("home");}} setPage={nav} show={show}/>}
+      <ToastContainer toasts={toasts}/>
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
